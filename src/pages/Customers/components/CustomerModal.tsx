@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { X, Check, Phone, MapPin, Plus, Trash } from 'lucide-react';
 import { cn } from '../../../utils/cn';
 import { maskCPF, maskRG, maskPhone, maskCEP } from '../../../utils/masks';
-import type { Customer } from '../../../types/customer';
+import type { Customer, Contact, Address } from '../../../types/customer';
 import { BRAZILIAN_STATES } from '../../../constants/brazilianStates';
 
 
@@ -163,7 +163,7 @@ export function CustomerModal({
                       value={contact.type}
                       onChange={e => {
                         const newContacts = [...(formData.contacts || [])];
-                        newContacts[idx].type = e.target.value as any;
+                        newContacts[idx].type = e.target.value as Contact['type'];
                         setFormData({ ...formData, contacts: newContacts });
                       }}
                     >
@@ -206,7 +206,7 @@ export function CustomerModal({
                     value={formData.addresses?.[0]?.type || 'residential'}
                     onChange={e => {
                       const newA = [...(formData.addresses || [])];
-                      newA[0] = { ...newA[0], type: e.target.value as any };
+                      newA[0] = { ...newA[0], type: e.target.value as Address['type'] };
                       setFormData({ ...formData, addresses: newA });
                     }}
                   >

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Check, User, Package, Calendar, ChevronLeft, Trash2, Plus, Minus, Search, Clock } from 'lucide-react';
+import { X, Check, User, Package, Calendar, Trash2, Plus, Minus, Search, Clock } from 'lucide-react';
 import { cn } from '../../../utils/cn';
 import type { Customer } from '../../../types/customer';
 import type { Product } from '../../../services/productService';
@@ -11,24 +11,26 @@ import { ptBR } from 'date-fns/locale';
 import 'react-day-picker/src/style.css';
 import { NumericFormat } from 'react-number-format';
 
+interface RentalFormData {
+  customer_id: string | '';
+  start_date: string;
+  end_date_scheduled: string;
+  fitting_date: string;
+  products: RentalProductItem[];
+  status: 'budget' | 'reserved';
+  discount?: number;
+  penalty_fee?: number;
+  notes?: string;
+}
+
 interface RentalModalProps {
   isOpen: boolean;
   onClose: () => void;
   isEditing: boolean;
   currentStep: number;
   setCurrentStep: (step: number) => void;
-  formData: {
-    customer_id: string | '';
-    start_date: string;
-    end_date_scheduled: string;
-    fitting_date: string;
-    products: RentalProductItem[];
-    status: 'budget' | 'reserved';
-    discount?: number;
-    penalty_fee?: number;
-    notes?: string;
-  };
-  setFormData: (data: any) => void;
+  formData: RentalFormData;
+  setFormData: (data: RentalFormData) => void;
   customers: Customer[];
   availableProducts: Product[];
   handleSubmit: (e: React.FormEvent) => void;
@@ -109,8 +111,6 @@ function DatePickerBR({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const min = minDate ? (parseISODate(minDate) || undefined) : undefined;
-
   return (
     <div className="relative" ref={wrapperRef}>
       <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">{label}</label>
@@ -133,7 +133,7 @@ function DatePickerBR({
       </div>
       {isOpen && (
         <div className="absolute z-50 mt-1 w-72 bg-white rounded-xl shadow-lg border border-gray-200 p-2">
-          <DayPicker mode="single" selected={value ? parseISODate(value) || undefined : undefined} onSelect={handleDayClick} locale={ptBR} required={false} />
+          <DayPicker mode="single" selected={value ? parseISODate(value) || undefined : undefined} onSelect={handleDayClick} locale={ptBR} required={false} disabled={minDate ? { before: parseISODate(minDate) ?? new Date(0) } : undefined} />
         </div>
       )}
     </div>

@@ -20,4 +20,12 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Context files export both the provider component and the consumer hook;
+    // test-utils re-exports testing-library helpers. Neither is a fast-refresh boundary issue.
+    files: ['src/contexts/**/*.tsx', 'src/utils/test-utils.tsx'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+    },
+  },
 ])

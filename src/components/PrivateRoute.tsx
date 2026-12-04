@@ -30,7 +30,9 @@ export const PrivateRoute = ({ allowedRoles }: PrivateRouteProps) => {
     // Verifica se a role do usuário está na lista de permitidos
     // Nota: allowedRoles também deve estar em lowercase no arquivo de rotas
     if (!allowedRoles.includes(userRole)) {
-      console.warn(`⛔ Acesso negado. Usuário: ${userRole}, Rota exige: ${allowedRoles}`);
+      if (import.meta.env.DEV) {
+        console.warn(`⛔ Acesso negado. Usuário: ${userRole}, Rota exige: ${allowedRoles}`);
+      }
       
       // Redireciona para a raiz (Dashboard ou Home pública)
       return <Navigate to="/" replace />;

@@ -131,7 +131,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast.success(`Bem-vindo(a), ${userData.name.split(' ')[0]}!`, {
         style: { borderRadius: '10px', background: '#333', color: '#fff' }
       });
-      console.log("🔐 Contexto: Login realizado com sucesso para role:", userData.role);
+      if (import.meta.env.DEV) {
+        console.log("🔐 Contexto: Login realizado com sucesso para role:", userData.role);
+      }
       await loadStores(userData);
     } finally {
       setLoading(false);
@@ -147,7 +149,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSelectedStoreState(null);
     setAvailableStores([]);
     toast('Até logo! Sessão encerrada.', { icon: '👋' });
-    console.log("🔐 Contexto: Logout realizado com sucesso.");
+    if (import.meta.env.DEV) {
+      console.log("🔐 Contexto: Logout realizado com sucesso.");
+    }
   };
 
   const setSelectedStore = (store: Store) => {

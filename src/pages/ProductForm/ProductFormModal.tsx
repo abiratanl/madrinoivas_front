@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Check, ChevronLeft, Image, Tag, DollarSign, Package, Store as StoreIcon, ArrowLeft, ArrowRight, Camera, Upload, Star } from 'lucide-react';
+import { X, Check, Image, Tag, Package, ArrowLeft, ArrowRight, Camera, Upload, Star } from 'lucide-react';
 import { NumericFormat } from 'react-number-format';
 import { cn } from '../../utils/cn';
 import type { Category } from '../../services/categoryService';
@@ -63,32 +63,34 @@ function CurrencyInputBR({
   );
 }
 
+interface ProductFormData {
+  code: string;
+  name: string;
+  description: string;
+  category_id: string;
+  collection_id: string;
+  size: string;
+  color: string;
+  brand: string;
+  rental_price: number;
+  purchase_price: number;
+  status: string;
+  store_id: string;
+  is_featured: boolean;
+  photos: File[];
+  existingPhotoIds: string[];
+  existingPhotoPreviews: string[];
+  mainPhotoIndex: number;
+}
+
 interface ProductFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   isEditing: boolean;
   currentStep: number;
   setCurrentStep: (step: number) => void;
-  formData: {
-    code: string;
-    name: string;
-    description: string;
-    category_id: string;
-    collection_id: string;
-    size: string;
-    color: string;
-    brand: string;
-    rental_price: number;
-    purchase_price: number;
-    status: string;
-    store_id: string;
-    is_featured: boolean;
-    photos: File[];
-    existingPhotoIds: string[];
-    existingPhotoPreviews: string[];
-    mainPhotoIndex: number;
-  };
-  setFormData: (data: any) => void;
+  formData: ProductFormData;
+  setFormData: (data: ProductFormData) => void;
   categories: Category[];
   collections: Collection[];
   stores: Store[];
@@ -112,10 +114,12 @@ export function ProductFormModal({
   const [existingPhotoIds, setExistingPhotoIds] = useState<string[]>([]);
   const [existingPreviews, setExistingPreviews] = useState<string[]>([]);
   const [mainImageIndex, setMainImageIndex] = useState<number>(formData.mainPhotoIndex || 0);
+  const [prevMainPhotoIndex, setPrevMainPhotoIndex] = useState<number>(formData.mainPhotoIndex || 0);
 
-  useEffect(() => {
+  if ((formData.mainPhotoIndex || 0) !== prevMainPhotoIndex) {
+    setPrevMainPhotoIndex(formData.mainPhotoIndex || 0);
     setMainImageIndex(formData.mainPhotoIndex || 0);
-  }, [formData.mainPhotoIndex]);
+  }
 
   const [showCamera, setShowCamera] = useState(false);
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
@@ -208,22 +212,25 @@ export function ProductFormModal({
     if (!isOpen) setCurrentStep(1);
   }, [isOpen, setCurrentStep]);
 
-  useEffect(() => {
-    if (formData.photos && formData.photos.length > 0 && !initialPhotosLoaded) {
-      setSelectedFiles(formData.photos);
-      const previews = formData.photos.map((file: File) => URL.createObjectURL(file));
-      setImagePreviews(previews);
-      setInitialPhotosLoaded(true);
-    }
-  }, [formData.photos, initialPhotosLoaded]);
+  if (formData.photos && formData.photos.length > 0 && !initialPhotosLoaded) {
+    setSelectedFiles(formData.photos);
+    const previews = formData.photos.map((file: File) => URL.createObjectURL(file));
+    setImagePreviews(previews);
+    setInitialPhotosLoaded(true);
+  }
 
   // Load existing photo IDs and previews from backend (for editing)
-  useEffect(() => {
-    if (isEditing && formData.existingPhotoIds && formData.existingPhotoIds.length > 0) {
-      setExistingPhotoIds(formData.existingPhotoIds);
-      setExistingPreviews(formData.existingPhotoPreviews || []);
-    }
-  }, [isEditing, formData.existingPhotoIds, formData.existingPhotoPreviews]);
+  const [prevExistingPhotoIds, setPrevExistingPhotoIds] = useState(formData.existingPhotoIds);
+  if (
+    isEditing &&
+    formData.existingPhotoIds &&
+    formData.existingPhotoIds.length > 0 &&
+    formData.existingPhotoIds !== prevExistingPhotoIds
+  ) {
+    setPrevExistingPhotoIds(formData.existingPhotoIds);
+    setExistingPhotoIds(formData.existingPhotoIds);
+    setExistingPreviews(formData.existingPhotoPreviews || []);
+  }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {

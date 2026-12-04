@@ -12,7 +12,7 @@ function ProductForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [initialLoad, setInitialLoad] = useState(true);
 
@@ -68,12 +68,12 @@ const [categories, setCategories] = useState<Category[]>([]);
 
   const loadDependencies = useCallback(async () => {
     try {
-      const [catResponse, colResponse]: any = await Promise.all([
+      const [catResponse, colResponse] = await Promise.all([
         categoryService.getAll(),
         collectionService.getAll({ isActive: true }),
       ]);
-      const catList = Array.isArray(catResponse) ? catResponse : (catResponse.data || []);
-      const colList = Array.isArray(colResponse) ? colResponse : (colResponse.data || []);
+      const catList = Array.isArray(catResponse) ? catResponse : [];
+      const colList = Array.isArray(colResponse) ? colResponse : [];
       setCategories(catList);
       setCollections(colList);
     } catch (error) {
@@ -84,14 +84,14 @@ const [categories, setCategories] = useState<Category[]>([]);
   const loadProduct = useCallback(async (prodId: string) => {
     try {
       setLoading(true);
-      const res: any = await productService.getById(prodId);
+      const res = await productService.getById(prodId);
       const p = res.data || res;
 
       const existingImages = p.images || [];
-      const existingIds = existingImages.map((img: any) => img.id).filter(Boolean);
-      const existingPreviews = existingImages.map((img: any) => img.url_thumb || img.url_full).filter(Boolean);
+      const existingIds = existingImages.map((img: { id?: string }) => img.id).filter(Boolean);
+      const existingPreviews = existingImages.map((img: { url_thumb?: string; url_full?: string }) => img.url_thumb || img.url_full).filter(Boolean);
       // Find the main image index
-      const mainImageIndex = existingImages.findIndex((img: any) => img.is_main === 1 || img.is_main === true);
+      const mainImageIndex = existingImages.findIndex((img: { is_main?: number | boolean }) => img.is_main === 1 || img.is_main === true);
 
       setFormData({
         code: p.code || '',

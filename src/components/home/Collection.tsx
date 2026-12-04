@@ -25,13 +25,6 @@ export function Collection() {
     }
   }
 
-  const formatMoney = (value: number) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(value);
-  };
-
   const getImageUrl = (product: Product) => {
     if (product.images && product.images.length > 0) {
       return product.images[0].url_thumb || product.images[0].url;
