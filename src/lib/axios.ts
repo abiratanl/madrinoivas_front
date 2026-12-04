@@ -40,6 +40,7 @@ api.interceptors.response.use(
       console.error('Sessão expirada');
       localStorage.removeItem('@MadriNoivas:token');
       localStorage.removeItem('@MadriNoivas:user');
+      localStorage.removeItem('@MadriNoivas:selectedStoreId');
       delete api.defaults.headers.common['Authorization'];
       if (window.location.pathname !== '/auth/login') {
         window.location.href = '/auth/login';
