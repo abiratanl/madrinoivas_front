@@ -113,13 +113,7 @@ export function ProductFormModal({
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [existingPhotoIds, setExistingPhotoIds] = useState<string[]>([]);
   const [existingPreviews, setExistingPreviews] = useState<string[]>([]);
-  const [mainImageIndex, setMainImageIndex] = useState<number>(formData.mainPhotoIndex || 0);
-  const [prevMainPhotoIndex, setPrevMainPhotoIndex] = useState<number>(formData.mainPhotoIndex || 0);
-
-  if ((formData.mainPhotoIndex || 0) !== prevMainPhotoIndex) {
-    setPrevMainPhotoIndex(formData.mainPhotoIndex || 0);
-    setMainImageIndex(formData.mainPhotoIndex || 0);
-  }
+  const [mainImageIndex, setMainImageIndex] = useState<number>(0);
 
   const [showCamera, setShowCamera] = useState(false);
   const [capturedPhoto, setCapturedPhoto] = useState<string | null>(null);
@@ -206,31 +200,46 @@ export function ProductFormModal({
     startCamera();
   };
 
-  const [initialPhotosLoaded, setInitialPhotosLoaded] = useState(false);
-
   useEffect(() => {
     if (!isOpen) setCurrentStep(1);
   }, [isOpen, setCurrentStep]);
 
-  if (formData.photos && formData.photos.length > 0 && !initialPhotosLoaded) {
-    setSelectedFiles(formData.photos);
-    const previews = formData.photos.map((file: File) => URL.createObjectURL(file));
-    setImagePreviews(previews);
-    setInitialPhotosLoaded(true);
-  }
+  // Sync local image state with formData whenever the modal opens or the
+  // parent loads/updates product data, and reset everything on close.
+  // This effect intentionally mirrors props into local editable state, so the
+  // set-state-in-effect rule is disabled for this block only.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (!isOpen) {
+      setSelectedFiles([]);
+      setImagePreviews([]);
+      setExistingPhotoIds([]);
+      setExistingPreviews([]);
+      setMainImageIndex(0);
+      return;
+    }
 
-  // Load existing photo IDs and previews from backend (for editing)
-  const [prevExistingPhotoIds, setPrevExistingPhotoIds] = useState(formData.existingPhotoIds);
-  if (
-    isEditing &&
-    formData.existingPhotoIds &&
-    formData.existingPhotoIds.length > 0 &&
-    formData.existingPhotoIds !== prevExistingPhotoIds
-  ) {
-    setPrevExistingPhotoIds(formData.existingPhotoIds);
-    setExistingPhotoIds(formData.existingPhotoIds);
-    setExistingPreviews(formData.existingPhotoPreviews || []);
-  }
+    const photoFiles = formData.photos || [];
+    setSelectedFiles(photoFiles);
+    const newPreviews = photoFiles.map((file: File) => URL.createObjectURL(file));
+    setImagePreviews(newPreviews);
+
+    setExistingPhotoIds(isEditing ? formData.existingPhotoIds || [] : []);
+    setExistingPreviews(isEditing ? formData.existingPhotoPreviews || [] : []);
+    setMainImageIndex(formData.mainPhotoIndex || 0);
+
+    return () => {
+      newPreviews.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [
+    isOpen,
+    isEditing,
+    formData.existingPhotoIds,
+    formData.existingPhotoPreviews,
+    formData.photos,
+    formData.mainPhotoIndex,
+  ]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -268,23 +277,24 @@ export function ProductFormModal({
 
   const removeImage = (index: number) => {
     const totalExisting = existingPreviews.length;
-    
+
+    // Removing the main image (or one before it) shifts the cover index back
+    const adjustedMainIndex =
+      mainImageIndex >= index ? Math.max(mainImageIndex - 1, 0) : mainImageIndex;
+
     if (index < totalExisting) {
       // Removing an existing photo from backend
       const newExistingIds = existingPhotoIds.filter((_, i) => i !== index);
       const newExistingPreviews = existingPreviews.filter((_, i) => i !== index);
       setExistingPhotoIds(newExistingIds);
       setExistingPreviews(newExistingPreviews);
-      setFormData({ 
-        ...formData, 
+      setMainImageIndex(adjustedMainIndex);
+      setFormData({
+        ...formData,
         existingPhotoIds: newExistingIds,
         existingPhotoPreviews: newExistingPreviews,
+        mainPhotoIndex: adjustedMainIndex,
       });
-      
-      // Adjust main image index if needed
-      if (mainImageIndex >= index) {
-        setMainImageIndex(prev => prev > 0 ? prev - 1 : 0);
-      }
     } else {
       // Removing a new uploaded photo
       const newFileIndex = index - totalExisting;
@@ -292,12 +302,8 @@ export function ProductFormModal({
       const newPreviews = imagePreviews.filter((_, i) => i !== newFileIndex);
       setSelectedFiles(newFiles);
       setImagePreviews(newPreviews);
-      setFormData({ ...formData, photos: newFiles });
-      
-      // Adjust main image index if needed
-      if (mainImageIndex >= index) {
-        setMainImageIndex(prev => prev > 0 ? prev - 1 : 0);
-      }
+      setMainImageIndex(adjustedMainIndex);
+      setFormData({ ...formData, photos: newFiles, mainPhotoIndex: adjustedMainIndex });
     }
   };
 
