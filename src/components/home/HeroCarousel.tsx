@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination, Autoplay } from 'swiper/modules';
 import 'swiper/css';
@@ -97,17 +98,13 @@ export function HeroCarousel() {
                   Há duas décadas transformando sonhos em realidade. Vestidos de noiva, trajes finos e alta costura para o seu grande dia.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                  <a
-                    href="#colecao"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      document.querySelector('#colecao')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
+                  <Link
+                    to="/colecao"
                     className="group inline-flex items-center gap-2 px-8 py-4 text-base font-semibold text-gray-900 bg-white rounded-full hover:bg-amber-50 hover:shadow-xl transition-all duration-300"
                   >
                     Ver Coleção
                     <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </a>
+                  </Link>
                   <a
                     href="https://wa.me/5512981339322"
                     target="_blank"
@@ -142,13 +139,13 @@ export function HeroCarousel() {
 
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
         <a
-          href="#colecao"
+          href="#quem-somos"
           onClick={(e) => {
             e.preventDefault();
-            document.querySelector('#colecao')?.scrollIntoView({ behavior: 'smooth' });
+            document.querySelector('#quem-somos')?.scrollIntoView({ behavior: 'smooth' });
           }}
           className="p-3 rounded-full bg-white/20 text-white backdrop-blur-sm hover:bg-white/30 transition-colors"
-          aria-label="Rolar para coleção"
+          aria-label="Rolar para Quem Somos"
         >
           <ChevronDown className="w-6 h-6" />
         </a>
