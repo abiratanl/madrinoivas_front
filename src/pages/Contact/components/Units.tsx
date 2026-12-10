@@ -1,4 +1,9 @@
-import { MapPin, Phone, Mail, Navigation2, ExternalLink, MessageSquare, Instagram, Facebook } from 'lucide-react';
+import { MapPin, Phone, Mail, Navigation2, MessageSquare, Instagram, Facebook, Clock } from 'lucide-react';
+
+interface StoreHours {
+  days: string;
+  time: string;
+}
 
 interface Unit {
   id: number;
@@ -12,12 +17,21 @@ interface Unit {
   facebook: string;
   instagram: string;
   mapUrl: string;
-  mapEmbedUrl: string;
+  hours: StoreHours[];
+  hoursNote?: string;
   image: string;
 }
 
 const FACEBOOK_URL = 'https://www.facebook.com/lojamadrinoivas/?locale=pt_BR';
 const INSTAGRAM_URL = 'https://www.instagram.com/madrinoivas/';
+
+const DEFAULT_HOURS: StoreHours[] = [
+  { days: 'Segunda a Sexta', time: '09:00 às 18:00' },
+  { days: 'Sábado', time: '09:00 às 13:00' },
+  { days: 'Domingo', time: 'Fechado' },
+];
+
+const DEFAULT_HOURS_NOTE = 'Fechado para almoço das 12h às 13h (segunda a sexta)';
 
 const units: Unit[] = [
   {
@@ -32,7 +46,8 @@ const units: Unit[] = [
     facebook: FACEBOOK_URL,
     instagram: INSTAGRAM_URL,
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Rua+Dr.+Castro+Santos,+98,+Centro,+Guaratinguet%C3%A1,+SP',
-    mapEmbedUrl: 'https://www.google.com/maps?q=Rua%20Dr.%20Castro%20Santos%2C%2098%2C%20Centro%2C%20Guaratinguet%C3%A1%2C%20SP&output=embed',
+    hours: DEFAULT_HOURS,
+    hoursNote: DEFAULT_HOURS_NOTE,
     image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80',
   },
   {
@@ -46,7 +61,8 @@ const units: Unit[] = [
     facebook: FACEBOOK_URL,
     instagram: INSTAGRAM_URL,
     mapUrl: 'https://www.google.com/maps/search/?api=1&query=Rua+Othon+Barcelos,+280,+Centro,+Cruzeiro,+SP',
-    mapEmbedUrl: 'https://www.google.com/maps?q=Rua%20Othon%20Barcelos%2C%20280%2C%20Centro%2C%20Cruzeiro%2C%20SP&output=embed',
+    hours: DEFAULT_HOURS,
+    hoursNote: DEFAULT_HOURS_NOTE,
     image: 'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80',
   },
 ];
@@ -56,9 +72,9 @@ export function Units() {
     <section id="unidades" className="py-20 md:py-32 bg-gray-50">
       <div className="container mx-auto px-4">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="text-sm font-semibold text-madriGold tracking-widest uppercase mb-4">Nossas Unidades</p>
+          <p className="text-sm font-semibold text-madriGold tracking-widest uppercase mb-4">Contato & Unidades</p>
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold font-serif text-gray-900 mb-6">
-            Venha nos <span className="text-madriGold">Visitar</span>
+            Fale <span className="text-madriGold">Conosco</span>
           </h2>
           <p className="text-lg text-gray-600 leading-relaxed">
             Duas unidades para melhor atendê-la. Agende sua visita e viva a experiência Madri Noivas pessoalmente.
@@ -104,6 +120,25 @@ export function Units() {
                         <p>{unit.neighborhood}</p>
                         <p className="font-medium">{unit.city}</p>
                       </address>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-xl bg-madriGold/10 flex items-center justify-center flex-shrink-0">
+                      <Clock className="w-6 h-6 text-madriGold" aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h4 className="text-lg font-semibold text-gray-900">Horário de Funcionamento</h4>
+                      <div className="text-gray-600 mt-1 space-y-1">
+                        {unit.hours.map((hour) => (
+                          <p key={hour.days}>
+                            <span className="font-medium">{hour.days}:</span> {hour.time}
+                          </p>
+                        ))}
+                        {unit.hoursNote && (
+                          <p className="text-sm text-gray-500 italic">{unit.hoursNote}</p>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -184,52 +219,20 @@ export function Units() {
                     </a>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                  <div className="pt-2">
                     <a
                       href={unit.mapUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 px-6 py-3 bg-madriGold text-white font-semibold rounded-lg hover:bg-madriGold/90 transition-all group"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-madriGold text-white font-semibold rounded-lg hover:bg-madriGold/90 transition-all group"
                     >
                       <Navigation2 className="w-5 h-5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                       Ver no Google Maps
-                    </a>
-                    <a
-                      href={unit.mapUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-gray-200 text-gray-700 font-semibold rounded-lg hover:border-madriGold hover:text-madriGold hover:bg-madriGold/5 transition-all"
-                    >
-                      <ExternalLink className="w-5 h-5" aria-hidden="true" />
-                      Abrir Mapa
                     </a>
                   </div>
                 </div>
               </div>
             </article>
-          ))}
-        </div>
-
-        <div className="mt-16 grid lg:grid-cols-2 gap-8">
-          {units.map((unit) => (
-            <div key={unit.id} className="rounded-2xl overflow-hidden shadow-lg border border-gray-100 bg-white">
-              <div className="p-4 bg-gray-50 border-b border-gray-100">
-                <h4 className="font-semibold text-gray-900">{unit.name} - Mapa</h4>
-              </div>
-              <div className="aspect-video w-full">
-                <iframe
-                  src={unit.mapEmbedUrl}
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0 }}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  title={`Mapa da ${unit.name}`}
-                  className="w-full h-full"
-                ></iframe>
-              </div>
-            </div>
           ))}
         </div>
       </div>

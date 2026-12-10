@@ -72,6 +72,7 @@ interface ProductFormData {
   size: string;
   color: string;
   brand: string;
+  gender: string;
   rental_price: number;
   purchase_price: number;
   status: string;
@@ -82,6 +83,21 @@ interface ProductFormData {
   existingPhotoPreviews: string[];
   mainPhotoIndex: number;
 }
+
+// Statuses the user can set directly through the form. Stock-affecting
+// statuses (reserved/rented/transferring) are managed by the rental/transfer
+// flows and are shown read-only when they are the product's current status.
+const SETTABLE_STATUSES = ['available', 'laundry', 'maintenance', 'discarded'];
+
+const STATUS_LABELS: Record<string, string> = {
+  available: 'Disponível',
+  laundry: 'Lavanderia',
+  maintenance: 'Manutenção',
+  discarded: 'Descartado',
+  reserved: 'Reservado (automático)',
+  rented: 'Alugado (automático)',
+  transferring: 'Em transferência (automático)',
+};
 
 interface ProductFormModalProps {
   isOpen: boolean;
@@ -515,7 +531,7 @@ export function ProductFormModal({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                   <div>
                     <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Status</label>
                     <select
@@ -524,10 +540,30 @@ export function ProductFormModal({
                       onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                       className="w-full px-4 py-2.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-rose-500 bg-white"
                     >
-                      <option value="available">Disponível</option>
-                      <option value="reserved">Reservado</option>
-                      <option value="maintenance">Manutenção</option>
-                      <option value="discarded">Descartado</option>
+                      {SETTABLE_STATUSES.map((status) => (
+                        <option key={status} value={status}>
+                          {STATUS_LABELS[status]}
+                        </option>
+                      ))}
+                      {formData.status && !SETTABLE_STATUSES.includes(formData.status) && (
+                        <option value={formData.status} disabled>
+                          {STATUS_LABELS[formData.status] || formData.status}
+                        </option>
+                      )}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-bold text-gray-500 uppercase mb-1 block">Público</label>
+                    <select
+                      name="gender"
+                      value={formData.gender}
+                      onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-lg border border-gray-200 outline-none focus:ring-2 focus:ring-rose-500 bg-white"
+                    >
+                      <option value="">Não definido</option>
+                      <option value="female">Feminino</option>
+                      <option value="male">Masculino</option>
+                      <option value="unisex">Unissex</option>
                     </select>
                   </div>
                   <div className="flex items-end">
@@ -568,6 +604,12 @@ export function ProductFormModal({
                   <div className="bg-white p-3 rounded-lg border border-gray-100">
                     <p className="text-xs text-gray-500">Status</p>
                     <p className="font-medium capitalize text-gray-900">{formData.status}</p>
+                  </div>
+                  <div className="bg-white p-3 rounded-lg border border-gray-100">
+                    <p className="text-xs text-gray-500">Público</p>
+                    <p className="font-medium text-gray-900">
+                      {{ female: 'Feminino', male: 'Masculino', unisex: 'Unissex' }[formData.gender as 'female' | 'male' | 'unisex'] || 'Não definido'}
+                    </p>
                   </div>
                 </div>
               </div>

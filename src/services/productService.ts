@@ -1,5 +1,7 @@
 import { api } from '@/lib/axios';
 
+export type ProductGender = 'male' | 'female' | 'unisex';
+
 export interface Product {
   id: string;
   code: string;
@@ -9,6 +11,7 @@ export interface Product {
   color?: string;
   brand?: string;
   model?: string;
+  gender?: ProductGender | null;
   purchase_price?: number;
   rental_price: number;
   sale_price?: number;
@@ -113,6 +116,7 @@ export const productService = {
     status?: string;
     storeId?: string | number;
     isFeatured?: boolean;
+    gender?: ProductGender;
   }) => {
     const params = new URLSearchParams();
 
@@ -134,6 +138,10 @@ export const productService = {
 
     if (filters?.isFeatured !== undefined) {
       params.append("is_featured", String(filters.isFeatured));
+    }
+
+    if (filters?.gender) {
+      params.append("gender", filters.gender);
     }
 
     const queryString = params.toString();

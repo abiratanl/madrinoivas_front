@@ -4,6 +4,7 @@ import { Suspense, lazy } from 'react';
 // Layout Imports
 import { AppLayout } from '../components/layouts/AppLayout';
 import { AuthLayout } from '../components/layouts/AuthLayout';
+import { PublicLayout } from '../components/layouts/PublicLayout';
 
 // Security Guard Import
 import { PrivateRoute } from '../components/PrivateRoute';
@@ -13,6 +14,8 @@ import { PageLoading as Loading } from '../components/common/PageLoading';
 
 // Public & Auth
 const Home = lazy(() => import('../pages/Home/index'));
+const Catalog = lazy(() => import('../pages/Catalog/index'));
+const Contact = lazy(() => import('../pages/Contact/index'));
 const Login = lazy(() => import('../pages/Login/index'));
 const ForgotPassword = lazy(() => import('../pages/ForgotPassword/index'));
 const ResetPassword = lazy(() => import('../pages/ResetPassword/index'));
@@ -42,22 +45,43 @@ const Customers = lazy(() => import('../pages/Customers/index'));
 const Showroom = lazy(() => import('../pages/Showroom/index')); 
 
 export const router = createBrowserRouter([
-  // 1. PUBLIC ROUTE (LANDING PAGE)
+  // 1. PUBLIC ROUTES (LANDING, CATALOG AND CONTACT)
   {
-    path: "/",
-    element: (
-      <Suspense fallback={<Loading />}>
-        <Home />
-      </Suspense>
-    )
-  },
-  {
-    path: "/home",
-    element: (
-      <Suspense fallback={<Loading />}>
-        <Home />
-      </Suspense>
-    )
+    element: <PublicLayout />,
+    children: [
+      {
+        path: "/",
+        element: (
+          <Suspense fallback={<Loading />}>
+            <Home />
+          </Suspense>
+        )
+      },
+      {
+        path: "/home",
+        element: (
+          <Suspense fallback={<Loading />}>
+            <Home />
+          </Suspense>
+        )
+      },
+      {
+        path: "/colecao",
+        element: (
+          <Suspense fallback={<Loading />}>
+            <Catalog />
+          </Suspense>
+        )
+      },
+      {
+        path: "/contato",
+        element: (
+          <Suspense fallback={<Loading />}>
+            <Contact />
+          </Suspense>
+        )
+      }
+    ]
   },
 
   // 2. AUTHENTICATION ROUTES
