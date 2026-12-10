@@ -1,57 +1,19 @@
 // src/components/common/UserProfileModal.tsx
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
-import { Eye, EyeOff } from 'lucide-react';
 import { authService } from '@/services/authService';
 import { toast } from 'react-toastify';
+import PasswordInput from '@/components/common/PasswordInput';
+import PasswordChecklist from '@/components/common/PasswordChecklist';
+import { isStrongPassword, STRONG_PASSWORD_MESSAGE } from '@/utils/password';
 
 interface UserProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-// Helper component to render input fields consistently
-interface FormFieldProps {
-  label: string;
-  id: string;
-  type: string;
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  placeholder?: string;
-  showPassword?: boolean;
-  togglePassword?: () => void;
-}
-
-const FormField = ({ label, id, type, value, onChange, placeholder, showPassword, togglePassword }: FormFieldProps) => (
-  <div className="relative">
-    <label htmlFor={id} className="block text-xs font-bold text-gray-500 mb-1.5 tracking-wide">
-      {label}
-    </label>
-    <input
-      type={showPassword ? 'text' : type}
-      id={id}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-rose-200 focus:border-rose-400 transition-all text-sm pr-10"
-    />
-    {togglePassword && (
-      <button
-        type="button"
-        onClick={togglePassword}
-        className="absolute right-3 top-9 text-gray-400 hover:text-rose-600 transition-colors"
-      >
-        {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-      </button>
-    )}
-  </div>
-);
-
 export default function UserProfileModal({ isOpen, onClose }: UserProfileModalProps) {
   const [passwords, setPasswords] = useState({ current: '', new: '', confirm: '' });
-  const [showCurrent, setShowCurrent] = useState(false);
-  const [showNew, setShowNew] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
 
   if (!isOpen) return null;
@@ -62,35 +24,37 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
     // Proteção extra: se já estiver carregando, não faça nada
     if (loading) return;
 
+    if (!isStrongPassword(passwords.new)) {
+      toast.error(STRONG_PASSWORD_MESSAGE);
+      return;
+    }
+
+    if (passwords.new !== passwords.confirm) {
+      toast.error('A nova senha e a confirmação não conferem.');
+      return;
+    }
+
     setLoading(true);
 
     try {
       await authService.changePassword(passwords.current, passwords.new);
-      toast.success("Senha alterada com sucesso!");
+      toast.success('Senha alterada com sucesso!');
       handleClose();
     } catch (error) {
-      console.error("Erro capturado:", error);
-
       const apiErr = error as { response?: { data?: { message?: string } } };
-      const message = apiErr.response?.data?.message === 'Current password is incorrect.'
-        ? 'A senha atual está incorreta.'
-        : 'Ocorreu um erro ao atualizar a senha.';
-
-      toast.error(message);
-
-      setLoading(false);
-    } finally {
+      toast.error(apiErr.response?.data?.message || 'Ocorreu um erro ao atualizar a senha.');
       setLoading(false);
     }
   };
 
   const handleClose = () => {
     setPasswords({ current: '', new: '', confirm: '' });
-    setShowCurrent(false);
-    setShowNew(false);
-    setShowConfirm(false);
     onClose();
   };
+
+  const labelClass = 'block text-xs font-bold text-gray-500 mb-1.5 tracking-wide';
+  const inputClass =
+    'w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-rose-200 focus:border-rose-400 transition-all text-sm';
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fadeIn">
@@ -102,6 +66,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
         <div className="bg-rose-600 p-5 flex items-center justify-between text-white">
           <h2 className="text-lg font-bold tracking-tight">Alterar Senha</h2>
           <button
+            type="button"
             onClick={handleClose}
             className="text-rose-200 hover:text-white transition-colors p-1 rounded-full hover:bg-rose-700"
             aria-label="Fechar"
@@ -112,35 +77,45 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
 
         {/* Corpo do Formulário */}
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
-          <FormField
-            label="SENHA ATUAL"
-            id="current" // Use IDs únicos
-            type="password"
-            value={passwords.current} // Valor específico deste campo
-            onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
-            showPassword={showCurrent}
-            togglePassword={() => setShowCurrent(!showCurrent)}
-          />
+          <div>
+            <label htmlFor="current-password" className={labelClass}>
+              SENHA ATUAL
+            </label>
+            <PasswordInput
+              id="current-password"
+              required
+              value={passwords.current}
+              onChange={(e) => setPasswords({ ...passwords, current: e.target.value })}
+              className={inputClass}
+            />
+          </div>
 
-          <FormField
-            label="NOVA SENHA"
-            id="new"
-            type="password"
-            value={passwords.new} // Valor específico deste campo
-            onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
-            showPassword={showNew}
-            togglePassword={() => setShowNew(!showNew)}
-          />
+          <div>
+            <label htmlFor="new-password" className={labelClass}>
+              NOVA SENHA
+            </label>
+            <PasswordInput
+              id="new-password"
+              required
+              value={passwords.new}
+              onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
+              className={inputClass}
+            />
+            <PasswordChecklist password={passwords.new} />
+          </div>
 
-          <FormField
-            label="CONFIRMAR NOVA SENHA"
-            id="confirm"
-            type="password"
-            value={passwords.confirm} // Valor específico deste campo
-            onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
-            showPassword={showConfirm}
-            togglePassword={() => setShowConfirm(!showConfirm)}
-          />
+          <div>
+            <label htmlFor="confirm-password" className={labelClass}>
+              CONFIRMAR NOVA SENHA
+            </label>
+            <PasswordInput
+              id="confirm-password"
+              required
+              value={passwords.confirm}
+              onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
+              className={inputClass}
+            />
+          </div>
 
           {/* Rodapé com botões idênticos ao 'image_a708ff.png' */}
           <div className="flex justify-end gap-3 pt-6 mt-6 border-t border-gray-100">

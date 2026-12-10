@@ -26,7 +26,7 @@ describe('Página de Login', () => {
     render(<Login />);
 
     expect(screen.getByLabelText(/Email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Senha/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('Senha')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Entrar/i })).toBeEnabled();
   });
 

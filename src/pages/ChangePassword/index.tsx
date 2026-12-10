@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '@/lib/axios';
 import { useAuth } from '../../contexts/AuthContext';
+import PasswordInput from '@/components/common/PasswordInput';
+import PasswordChecklist from '@/components/common/PasswordChecklist';
+import { isStrongPassword, STRONG_PASSWORD_MESSAGE } from '@/utils/password';
 
 function ChangePassword() {
   const navigate = useNavigate();
@@ -34,6 +37,11 @@ function ChangePassword() {
       return;
     }
 
+    if (!isStrongPassword(newPassword)) {
+      setError(STRONG_PASSWORD_MESSAGE);
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -44,8 +52,6 @@ function ChangePassword() {
         currentPassword: currentPassword, 
         newPassword: newPassword 
       };
-
-      console.log("📤 Enviando Payload:", payload); // Olhe no Console (F12) se os dados aparecem aqui
 
       const response = await api.post('/auth/change-password', payload, {
           headers: {
@@ -107,8 +113,7 @@ const role = responseData.user.role?.toLowerCase();
           
           <div>
             <label className="block text-sm font-medium text-gray-700">Senha Atual</label>
-            <input
-              type="password"
+            <PasswordInput
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
@@ -121,23 +126,20 @@ const role = responseData.user.role?.toLowerCase();
 
           <div>
             <label className="block text-sm font-medium text-gray-700">Nova Senha</label>
-            <input
-              type="password"
+            <PasswordInput
               required
-              minLength={6}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="mt-1 w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-rose-500 outline-none"
               placeholder="Nova senha"
             />
+            <PasswordChecklist password={newPassword} />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700">Confirmar Nova Senha</label>
-            <input
-              type="password"
+            <PasswordInput
               required
-              minLength={6}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               className="mt-1 w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-rose-500 outline-none"
