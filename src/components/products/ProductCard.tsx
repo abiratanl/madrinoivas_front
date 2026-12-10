@@ -7,11 +7,17 @@ interface ProductCardProps {
   detailPath?: string;
 }
 
+const PLACEHOLDER_IMAGE = 'https://placehold.co/400x600/f3f4f6/a3a3a3?text=Sem+Foto';
+
 export function ProductCard({ product, detailPath = '/auth/login' }: ProductCardProps) {
+  // The public list endpoint flattens the main image to `image_url`; the
+  // `images` array only exists on the product detail endpoint.
   const imageUrl =
-    product.images && product.images.length > 0
+    product.image_url ||
+    (product.images && product.images.length > 0
       ? product.images[0].url_thumb || product.images[0].url
-      : 'https://placehold.co/400x600/f3f4f6/a3a3a3?text=Sem+Foto';
+      : undefined) ||
+    PLACEHOLDER_IMAGE;
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl border border-gray-100">
