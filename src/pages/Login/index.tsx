@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useLogin } from '../../hooks/useLogin';
+import PasswordInput from '@/components/common/PasswordInput';
 
 function Login() {
   // Lógica de UI: Inicializa verificando o localStorage ou preferência do sistema
@@ -87,9 +88,8 @@ function Login() {
               >
                 Senha
               </label>
-              <input
+              <PasswordInput
                 id="password"
-                type="password"
                 required
                 placeholder="••••••••"
                 value={password}

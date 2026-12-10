@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { authService } from "../../services/authService";
+import PasswordInput from "@/components/common/PasswordInput";
+import PasswordChecklist from "@/components/common/PasswordChecklist";
+import { isStrongPassword, STRONG_PASSWORD_MESSAGE } from "@/utils/password";
 
 function ResetPassword() {
   const { token } = useParams();
@@ -16,6 +19,11 @@ function ResetPassword() {
     
     if (password !== confirmPassword) {
       setMessage({ type: 'error', text: 'As senhas não coincidem.' });
+      return;
+    }
+
+    if (!isStrongPassword(password)) {
+      setMessage({ type: 'error', text: STRONG_PASSWORD_MESSAGE });
       return;
     }
 
@@ -68,13 +76,14 @@ function ResetPassword() {
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Nova Senha</label>
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)}
+            <PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)}
               className="mt-1 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-madriRose focus:outline-none transition-colors"
             />
+            <PasswordChecklist password={password} />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Confirmar Senha</label>
-            <input type="password" required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
+            <PasswordInput required value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
               className="mt-1 w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-madriRose focus:outline-none transition-colors"
             />
           </div>
