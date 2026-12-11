@@ -16,6 +16,7 @@ import { PageLoading as Loading } from '../components/common/PageLoading';
 const Home = lazy(() => import('../pages/Home/index'));
 const Catalog = lazy(() => import('../pages/Catalog/index'));
 const Contact = lazy(() => import('../pages/Contact/index'));
+const PrivacyPolicy = lazy(() => import('../pages/PrivacyPolicy/index'));
 const Login = lazy(() => import('../pages/Login/index'));
 const ForgotPassword = lazy(() => import('../pages/ForgotPassword/index'));
 const ResetPassword = lazy(() => import('../pages/ResetPassword/index'));
@@ -78,6 +79,22 @@ export const router = createBrowserRouter([
         element: (
           <Suspense fallback={<Loading />}>
             <Contact />
+          </Suspense>
+        )
+      },
+      {
+        path: "/privacy-policy",
+        element: (
+          <Suspense fallback={<Loading />}>
+            <PrivacyPolicy />
+          </Suspense>
+        )
+      },
+      {
+        path: "/politica-de-privacidade",
+        element: (
+          <Suspense fallback={<Loading />}>
+            <PrivacyPolicy />
           </Suspense>
         )
       }

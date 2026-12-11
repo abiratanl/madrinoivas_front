@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { StoreSwitcher } from '../StoreSwitcher';
+import { Footer } from '../common/Footer';
 
 export const AppLayout = () => {
   return (
@@ -22,6 +23,8 @@ export const AppLayout = () => {
         <div className="bg-white rounded-xl shadow-sm p-6 min-h-[500px] border border-gray-200">
           <Outlet />
         </div>
+
+        <Footer />
       </main>
     </div>
   );

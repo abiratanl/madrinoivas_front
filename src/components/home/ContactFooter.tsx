@@ -1,11 +1,7 @@
 import { Instagram, Facebook, MessageSquare, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-interface ContactFooterProps {
-  onPrivacyPolicyClick: () => void;
-}
-
-export function ContactFooter({ onPrivacyPolicyClick }: ContactFooterProps) {
+export function ContactFooter() {
   const currentYear = new Date().getFullYear();
 
   const socialLinks = [
@@ -92,12 +88,12 @@ export function ContactFooter({ onPrivacyPolicyClick }: ContactFooterProps) {
           <div>
             <h4 className="font-semibold mb-4">Legal</h4>
             <nav className="space-y-2">
-              <button
-                onClick={onPrivacyPolicyClick}
-                className="block text-left text-gray-400 hover:text-madriGold transition-colors text-sm"
+              <Link
+                to="/privacy-policy"
+                className="block text-gray-400 hover:text-madriGold transition-colors text-sm"
               >
                 Política de Privacidade (LGPD)
-              </button>
+              </Link>
               <a href="#" className="block text-gray-400 hover:text-madriGold transition-colors text-sm">Termos de Uso</a>
               <a href="#" className="block text-gray-400 hover:text-madriGold transition-colors text-sm">Política de Cookies</a>
             </nav>
