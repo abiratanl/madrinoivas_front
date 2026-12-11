@@ -184,7 +184,17 @@ function Products() {
         formData.append("status", newStatus);
         await productService.update(id, formData);
       }
-      setProducts(products.map((p) => (p.id === id ? { ...p, status: "available" } : p)));
+      setProducts(
+        products
+          .map((p) => (p.id === id ? { ...p, status: newStatus } : p))
+          .filter((p) => {
+            if (p.id !== id) return true;
+            // Remove the product from the list when it no longer matches the current view:
+            // a status filter it does not satisfy, or the unfiltered list, which hides discarded products.
+            if (selectedStatus) return newStatus === selectedStatus;
+            return newStatus !== "discarded";
+          })
+      );
       toast.success(successMessage, { style: { borderRadius: "10px", background: "#333", color: "#fff" } });
     } catch {
       toast.error(errorMessage, { style: { borderRadius: "10px", background: "#333", color: "#fff" } });
